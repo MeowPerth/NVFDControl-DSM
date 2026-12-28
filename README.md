@@ -31,6 +31,7 @@
 - NVML VF 偏移：核心 -1000…+1000 MHz，显存范围实时读取驱动报告并换算为实际 MHz（本机约 -1000…+3000 MHz）
 - 功耗上限设置
 - NVFD 守护进程的失效保护：GPU 到 86 °C 时强制 100% 风扇
+- 多卡容错：一张卡掉卡/不可用时跳过它，继续管理其余显卡；恢复后自动重新纳入
 - 停止套件时自动把风扇交回驱动控制
 
 ## 平台与前提
@@ -49,7 +50,7 @@
 
 ## 安装
 
-1. 从 [dist/NVFDControl-1.0.0-0019.spk](dist/NVFDControl-1.0.0-0019.spk) 下载 SPK。
+1. 从 [dist/NVFDControl-1.0.0-0021.spk](dist/NVFDControl-1.0.0-0021.spk) 下载 SPK。
 2. DSM **套件中心 → 手动安装**，选择这个文件。
 3. 本地自制包没有 Synology 官方签名；若提示“来源不受信任”，选择继续/允许。
 4. 安装后如果按钮是“启动”，点 **启动**。
@@ -60,7 +61,7 @@
 ### 升级后界面没有变化
 
 关闭 NVFD 窗口，刷新 DSM 页面（Windows/Linux 用 `Ctrl+F5`，macOS 用
-`Cmd+Shift+R`），再重新打开。1.0.0-0019 起使用版本化的 `Main-0015.js` 和
+`Cmd+Shift+R`），再重新打开。1.0.0-0021 起使用版本化的 `Main-0015.js` 和
 `index.html?v=...`，正常刷新后会加载新界面；界面页脚会显示版本号。
 
 ## 重要：SimplePermissionManager 授权
@@ -172,7 +173,7 @@ failed 状态。
 输出：
 
 ```text
-dist/NVFDControl-1.0.0-0019.spk
+dist/NVFDControl-1.0.0-0021.spk
 ```
 
 `build.sh` 需要 `python3` 和 GNU tar；不需要在 NAS 上安装编译器。

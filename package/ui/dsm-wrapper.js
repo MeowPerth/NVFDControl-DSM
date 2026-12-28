@@ -28,7 +28,7 @@ Ext.define('MeowPerth.NVFDControl.AppWindow', {
                 xtype: 'box',
                 autoEl: {
                     tag: 'iframe',
-                    src: '/webman/3rdparty/NVFDControl/index.html?v=1.0.0-0019',
+                    src: '/webman/3rdparty/NVFDControl/index.html?v=1.0.0-0021',
                     frameborder: '0',
                     style: 'width:100%; height:100%; border:none; background:#f2f4f7;'
                 }

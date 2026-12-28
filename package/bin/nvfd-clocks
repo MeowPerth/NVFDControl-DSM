@@ -201,7 +201,11 @@ def apply_offsets(nv, index, gpc, mem):
 def cmd_status(nv, argv):
     indexes = gpu_list(nv, argv[0]) if argv else list(range(nv.count))
     for i in indexes:
-        d = nv.handle(i)
+        try:
+            d = nv.handle(i)
+        except Exception as e:
+            print("GPU %d: unavailable (%s)" % (i, e))
+            continue
         sm, mem = nv.clocks(d)
         fans = nv.fans(d)
         gpc = nv.offset(d, "Gpc")
@@ -272,7 +276,12 @@ def cmd_apply(nv, argv):
             continue
         gpc = int(entry.get("gpc", 0))
         mem = int(entry.get("mem", 0))
-        apply_offsets(nv, i, gpc, mem)
+        try:
+            apply_offsets(nv, i, gpc, mem)
+        except Exception as e:
+            print("GPU %d: unavailable, offsets skipped (%s)" % (i, e),
+                  file=sys.stderr)
+            continue
         print("GPU %d: GPC %+d MHz, MEM %+d MT/s (~ %+d MHz) applied" %
               (i, gpc, mem, int(round(mem / 2.0))))
     return 0

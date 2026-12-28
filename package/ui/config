@@ -2,7 +2,7 @@
     "dsm-wrapper.js": {
         "MeowPerth.NVFDControl.AppInstance": {
             "type": "app",
-            "version": "1.0.0-0019",
+            "version": "1.0.0-0021",
             "desc": "NVFD 显卡风扇、频率与功耗控制",
             "icon": "images/icon_{0}.png",
             "title": "NVFD 显卡控制",

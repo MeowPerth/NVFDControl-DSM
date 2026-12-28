@@ -209,53 +209,62 @@ class NVML:
         self.L.nvmlShutdown()
 
 
+def collect_gpu(nv, i, cfg, clocks):
+    d = nv.handle(i)
+    actual, target = nv.fans(d)
+    fmin, fmax = nv.fan_range(d)
+    pmin, pmax = nv.power_limits(d)
+    entry = cfg.get("gpu%d" % i, {})
+    if not isinstance(entry, dict):
+        entry = {}
+    centry = clocks.get("gpu%d" % i, {})
+    if not isinstance(centry, dict):
+        centry = {}
+    gpc_off = nv.offset(d, "Gpc")
+    mem_off = nv.offset(d, "Mem")
+    gpc_range = nv.offset_range(d, "Gpc")
+    mem_range = nv.offset_range(d, "Mem")
+    return {
+        "index": i,
+        "name": nv.name(d),
+        "temp": nv.u(nv.L.nvmlDeviceGetTemperature, d, ctypes.c_uint(0)),
+        "power": nv.u(nv.L.nvmlDeviceGetPowerUsage, d),
+        "power_limit": nv.u(nv.L.nvmlDeviceGetEnforcedPowerLimit, d),
+        "power_default": nv.default_power(d),
+        "power_min": pmin,
+        "power_max": pmax,
+        "sm_clock": nv.clock(d, NVML_CLOCK_SM),
+        "mem_clock": nv.clock(d, NVML_CLOCK_MEM),
+        "fans": actual,
+        "fan_targets": target,
+        "fan_min": fmin,
+        "fan_max": fmax,
+        "gpc_offset": gpc_off,
+        "mem_offset": mem_off,
+        "mem_offset_mhz": None if mem_off is None else int(round(mem_off / 2.0)),
+        "gpc_saved": centry.get("gpc", 0),
+        "mem_saved": centry.get("mem", 0),
+        "gpc_range": gpc_range,
+        "mem_range": mem_range,
+        "mem_range_mhz": [None, None] if mem_range[0] is None else
+                         [int(round(mem_range[0] / 2.0)), int(round(mem_range[1] / 2.0))],
+        "mode": entry.get("mode", "auto"),
+        "manual_speed": entry.get("speed"),
+    }
+
+
 def status(nv):
     cfg = read_json(CONFIG_FILE, {})
     curve = read_json(CURVE_FILE, DEFAULT_CURVE)
     clocks = read_json(CLOCKS_FILE, {})
     gpus = []
     for i in range(nv.count):
-        d = nv.handle(i)
-        actual, target = nv.fans(d)
-        fmin, fmax = nv.fan_range(d)
-        pmin, pmax = nv.power_limits(d)
-        entry = cfg.get("gpu%d" % i, {})
-        if not isinstance(entry, dict):
-            entry = {}
-        centry = clocks.get("gpu%d" % i, {})
-        if not isinstance(centry, dict):
-            centry = {}
-        gpc_off = nv.offset(d, "Gpc")
-        mem_off = nv.offset(d, "Mem")
-        gpc_range = nv.offset_range(d, "Gpc")
-        mem_range = nv.offset_range(d, "Mem")
-        gpus.append({
-            "index": i,
-            "name": nv.name(d),
-            "temp": nv.u(nv.L.nvmlDeviceGetTemperature, d, ctypes.c_uint(0)),
-            "power": nv.u(nv.L.nvmlDeviceGetPowerUsage, d),
-            "power_limit": nv.u(nv.L.nvmlDeviceGetEnforcedPowerLimit, d),
-            "power_default": nv.default_power(d),
-            "power_min": pmin,
-            "power_max": pmax,
-            "sm_clock": nv.clock(d, NVML_CLOCK_SM),
-            "mem_clock": nv.clock(d, NVML_CLOCK_MEM),
-            "fans": actual,
-            "fan_targets": target,
-            "fan_min": fmin,
-            "fan_max": fmax,
-            "gpc_offset": gpc_off,
-            "mem_offset": mem_off,
-            "mem_offset_mhz": None if mem_off is None else int(round(mem_off / 2.0)),
-            "gpc_saved": centry.get("gpc", 0),
-            "mem_saved": centry.get("mem", 0),
-            "gpc_range": gpc_range,
-            "mem_range": mem_range,
-            "mem_range_mhz": [None, None] if mem_range[0] is None else
-                             [int(round(mem_range[0] / 2.0)), int(round(mem_range[1] / 2.0))],
-            "mode": entry.get("mode", "auto"),
-            "manual_speed": entry.get("speed"),
-        })
+        try:
+            gpus.append(collect_gpu(nv, i, cfg, clocks))
+        except Exception:
+            # A GPU may have fallen off the bus or be in a failed state.
+            # Keep returning the GPUs that are still usable.
+            continue
     return {
         "ok": True,
         "service": service_state(),
