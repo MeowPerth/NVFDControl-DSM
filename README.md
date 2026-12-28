@@ -61,8 +61,7 @@
 ### 升级后界面没有变化
 
 关闭 NVFD 窗口，刷新 DSM 页面（Windows/Linux 用 `Ctrl+F5`，macOS 用
-`Cmd+Shift+R`），再重新打开。1.0.0-0021 起使用版本化的 `Main-0015.js` 和
-`index.html?v=...`，正常刷新后会加载新界面；界面页脚会显示版本号。
+`Cmd+Shift+R`），再重新打开。新版使用 `dsm-wrapper.js` 和带版本参数的 iframe 入口，正常刷新后会加载新界面；界面页脚会显示版本号。
 
 ## 重要：SimplePermissionManager 授权
 
